@@ -1,0 +1,117 @@
+{
+  "_note": "FICTIONAL SAMPLE DATA FOR TEST MODE ONLY. These are NOT real news reports. All sources are fake ('নমুনা সূত্র') and all links point to example.com. Never publish anything generated from this file.",
+  "items": [
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/weather/south-bengal-heavy-rain-alert",
+      "title": "দক্ষিণবঙ্গে আগামী ৪৮ ঘণ্টায় ভারী বৃষ্টির সতর্কতা, কলকাতাতেও বৃষ্টির সম্ভাবনা",
+      "summary": "আবহাওয়া দফতর দক্ষিণবঙ্গের একাধিক জেলায় ভারী বৃষ্টির সতর্কতা জারি করেছে। বঙ্গোপসাগরে তৈরি নিম্নচাপের প্রভাবে কলকাতা, হাওড়া ও দুই ২৪ পরগনায় বৃষ্টি হতে পারে। মৎস্যজীবীদের সমুদ্রে না যাওয়ার পরামর্শ দেওয়া হয়েছে।",
+      "minutes_ago": 25, "region": "west_bengal", "category": "weather"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/bengal/rain-alert-south-bengal?utm_source=test",
+      "title": "দক্ষিণবঙ্গে ভারী বৃষ্টির সতর্কতা জারি, আগামী ৪৮ ঘণ্টা কলকাতায় বৃষ্টি",
+      "summary": "নিম্নচাপের জেরে দক্ষিণবঙ্গে ভারী বৃষ্টির সতর্কতা দিয়েছে আবহাওয়া দফতর। উপকূলবর্তী এলাকায় দমকা হাওয়া বইতে পারে।",
+      "minutes_ago": 18, "region": "west_bengal", "category": "weather"
+    },
+    {
+      "source_id": "sample_c", "source_name": "নমুনা সূত্র গ (Sample Aggregator C)", "reliability": 3,
+      "url": "https://example.com/sample-c/story/12345",
+      "title": "ভারী বৃষ্টির সতর্কতা দক্ষিণবঙ্গে, কলকাতায় ৪৮ ঘণ্টা বৃষ্টির পূর্বাভাস",
+      "summary": "আবহাওয়া দফতরের পূর্বাভাস অনুযায়ী দক্ষিণবঙ্গে ভারী বৃষ্টি হতে পারে।",
+      "minutes_ago": 10, "region": "west_bengal", "category": "weather"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/city/metro-new-timetable",
+      "title": "কলকাতা মেট্রোর নতুন সময়সূচি ঘোষণা, সোমবার থেকে বাড়ছে পরিষেবা",
+      "summary": "যাত্রীদের সুবিধার্থে সোমবার থেকে মেট্রো পরিষেবার সংখ্যা বাড়ানো হচ্ছে বলে জানিয়েছে মেট্রো কর্তৃপক্ষ। সকালে ও সন্ধ্যায় ব্যস্ত সময়ে ট্রেনের ব্যবধান কমবে।",
+      "minutes_ago": 55, "region": "west_bengal", "category": "general"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/city/kolkata-metro-schedule",
+      "title": "সোমবার থেকে কলকাতা মেট্রোর নতুন সময়সূচি, বাড়ছে পরিষেবা",
+      "summary": "মেট্রো কর্তৃপক্ষ জানিয়েছে, নতুন সময়সূচিতে দিনে আরও বেশি ট্রেন চলবে।",
+      "minutes_ago": 40, "region": "west_bengal", "category": "general"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/education/board-exam-routine",
+      "title": "মাধ্যমিক পরীক্ষার রুটিন প্রকাশ করল পর্ষদ",
+      "summary": "মধ্যশিক্ষা পর্ষদ আগামী বছরের মাধ্যমিক পরীক্ষার রুটিন প্রকাশ করেছে। পরীক্ষা শুরু হবে ফেব্রুয়ারিতে। বিস্তারিত সময়সূচি পর্ষদের ওয়েবসাইটে পাওয়া যাবে।",
+      "minutes_ago": 90, "region": "west_bengal", "category": "education"
+    },
+    {
+      "source_id": "sample_d", "source_name": "নমুনা সোশ্যাল পেজ ঘ (Sample Social D)", "reliability": 3,
+      "url": "https://example.com/sample-d/post/viral-herb-claim",
+      "title": "ভাইরাল ভিডিওতে দাবি, এক অলৌকিক ভেষজে নাকি ক্যান্সার সারে",
+      "summary": "হোয়াটসঅ্যাপে ছড়ানো একটি ভিডিওতে দাবি করা হচ্ছে একটি ভেষজ খেলে ক্যান্সার সেরে যায়। কোনো চিকিৎসক বা গবেষণা এই দাবি সমর্থন করেনি।",
+      "minutes_ago": 30, "region": "west_bengal", "category": "health"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/sports/city-club-wins",
+      "title": "ঘরের মাঠে দুরন্ত জয় শহরের ক্লাবের, লিগ টেবিলে শীর্ষে",
+      "summary": "শনিবারের ম্যাচে ২-০ গোলে জিতে লিগ টেবিলের শীর্ষে উঠে এল শহরের ক্লাব। দ্বিতীয়ার্ধে দুটি গোল আসে।",
+      "minutes_ago": 70, "region": "west_bengal", "category": "sports"
+    },
+    {
+      "source_id": "sample_e", "source_name": "Sample Source E (English)", "reliability": 2,
+      "url": "https://example.com/sample-e/india/rural-roads-scheme",
+      "title": "Centre approves new rural roads scheme for eastern states",
+      "summary": "The Union government approved a new scheme to build and repair rural roads in eastern states, officials said. West Bengal is among the states covered.",
+      "minutes_ago": 45, "language": "en", "region": "india", "category": "politics"
+    },
+    {
+      "source_id": "sample_f", "source_name": "Sample Source F (English)", "reliability": 1,
+      "url": "https://example.com/sample-f/national/rural-road-scheme-approved",
+      "title": "New rural roads scheme for eastern states approved by Centre",
+      "summary": "An official release said the scheme covers several eastern states including West Bengal.",
+      "minutes_ago": 35, "language": "en", "region": "india", "category": "politics"
+    },
+    {
+      "source_id": "sample_e", "source_name": "Sample Source E (English)", "reliability": 2,
+      "url": "https://example.com/sample-e/world/climate-summit-funding",
+      "title": "Global climate summit agrees on new funding framework",
+      "summary": "Delegates at an international climate summit agreed on a framework to fund adaptation projects in developing countries.",
+      "minutes_ago": 120, "language": "en", "region": "international", "category": "science"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/tech/smart-classroom",
+      "title": "রাজ্যের সরকারি স্কুলে চালু হচ্ছে স্মার্ট ক্লাসরুম",
+      "summary": "শিক্ষা দফতর জানিয়েছে, প্রথম পর্যায়ে কয়েকশো সরকারি স্কুলে স্মার্ট ক্লাসরুম চালু করা হবে।",
+      "minutes_ago": 150, "region": "west_bengal", "category": "education"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/entertainment/new-film-trailer",
+      "title": "নতুন বাংলা ছবির ট্রেলার মুক্তি, সামাজিক মাধ্যমে জোর আলোচনা",
+      "summary": "একটি নতুন বাংলা ছবির ট্রেলার মুক্তি পেয়েছে। ছবিটি আগামী মাসে প্রেক্ষাগৃহে মুক্তি পাবে বলে নির্মাতারা জানিয়েছেন।",
+      "minutes_ago": 200, "region": "west_bengal", "category": "entertainment"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/crime/fraud-arrest",
+      "title": "চাকরির প্রতিশ্রুতি দিয়ে প্রতারণার অভিযোগে গ্রেফতার দুই",
+      "summary": "চাকরি দেওয়ার নাম করে টাকা নেওয়ার অভিযোগে দু'জনকে গ্রেফতার করেছে পুলিশ। ধৃতদের আদালতে তোলা হবে।",
+      "minutes_ago": 80, "region": "west_bengal", "category": "crime"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/business/gold-price",
+      "title": "সপ্তাহের শুরুতে বাড়ল সোনার দাম",
+      "summary": "সোমবার কলকাতার বাজারে সোনার দাম কিছুটা বেড়েছে বলে স্বর্ণ ব্যবসায়ীদের সংগঠন জানিয়েছে।",
+      "minutes_ago": 100, "region": "west_bengal", "category": "business"
+    },
+    {
+      "source_id": "sample_e", "source_name": "Sample Source E (English)", "reliability": 2,
+      "url": "https://example.com/sample-e/science/old-study",
+      "title": "Researchers publish study on monsoon patterns over the Bay of Bengal",
+      "summary": "A research team published a study on changing monsoon patterns.",
+      "minutes_ago": 1900, "language": "en", "region": "international", "category": "science"
+    }
+  ]
+}
