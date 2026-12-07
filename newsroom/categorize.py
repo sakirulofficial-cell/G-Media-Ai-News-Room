@@ -68,8 +68,10 @@ WEST_BENGAL_KEYWORDS = [
 
 INDIA_KEYWORDS = [
     "india", "indian", "delhi", "mumbai", "chennai", "bengaluru", "supreme court", "lok sabha",
-    "prime minister", "union government", "centre", "rbi", "isro", "modi",
+    "prime minister", "union government", "centre", "rbi", "isro", "modi", "uttar pradesh", "lucknow",
+    "parliament", "rajya sabha",
     "ভারত", "দিল্লি", "মুম্বই", "সুপ্রিম কোর্ট", "প্রধানমন্ত্রী", "কেন্দ্র", "কেন্দ্রীয়", "লোকসভা",
+    "উত্তরপ্রদেশ", "লখনউ", "সংসদ", "রাজ্যসভা",
 ]
 
 
@@ -119,6 +121,7 @@ PLACES: list[tuple[str, list[str]]] = [
     ("বেঙ্গালুরু", ["bengaluru", "bangalore", "বেঙ্গালুরু"]),
     ("হায়দরাবাদ", ["hyderabad", "হায়দরাবাদ"]),
     ("অসম", ["assam", "guwahati", "অসম", "গুয়াহাটি"]),
+    ("উত্তরপ্রদেশ", ["uttar pradesh", "lucknow", "উত্তরপ্রদেশ", "লখনউ"]),
     ("বিহার", ["bihar", "patna", "বিহার", "পটনা"]),
     ("ওড়িশা", ["odisha", "bhubaneswar", "ওড়িশা"]),
     ("ঝাড়খণ্ড", ["jharkhand", "ranchi", "ঝাড়খণ্ড"]),

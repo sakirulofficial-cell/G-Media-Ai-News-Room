@@ -9,6 +9,8 @@ from newsroom.content import (WorkflowError, approve_story, assemble_caption_fro
                               generate_content, make_posters, reject_story, reopen_story, required_checks,
                               save_edited_content)
 from newsroom.poster import SIZE_LABELS_BN
+from newsroom.priorities import analyze, load_priorities
+from newsroom.quotes import UNKNOWN_SPEAKER_BN, extract_quotes, speaker_label_bn
 from newsroom.scoring import SCORE_DISCLAIMER_BN
 from newsroom.telegram import TelegramNotifier, esc
 from newsroom.textutils import bn_datetime, to_bn_digits
@@ -31,9 +33,14 @@ st.session_state["story_id"] = story_id
 story = db.get_story(story_id)
 articles = db.story_articles(story_id)
 content = db.latest_content(story_id)
+priorities = load_priorities(s)
+quotes = extract_quotes(articles, priorities)
+prio = analyze(" ".join(f"{a['title']} {a.get('summary', '')}" for a in articles), story["region"], priorities)
 
 st.markdown(f"### {story['title']}")
 st.markdown(ui.story_meta_html(story), unsafe_allow_html=True)
+if prio.level:
+    st.markdown(ui.highlight_html(prio.label_bn, prio.people), unsafe_allow_html=True)
 
 tab_verify, tab_content, tab_poster, tab_approve = st.tabs(
     ["১. যাচাই", "২. কনটেন্ট", "৩. পোস্টার", "৪. অনুমোদন ও ডাউনলোড"])
@@ -51,6 +58,17 @@ with tab_verify:
     st.markdown("**নীতি ও আইনি ঝুঁকি**")
     for f in v.get("policy_flags", []) or [{"severity": "info", "message_bn": "নির্দিষ্ট নীতিগত ঝুঁকি শনাক্ত হয়নি।"}]:
         ui.show_flag(f)
+
+    st.markdown("**💬 উদ্ধৃতি (সূত্রে যেমন লেখা, হুবহু)**")
+    if quotes:
+        for q in quotes:
+            st.markdown(ui.quote_html(q["text"], speaker_label_bn(q),
+                                      f"{q['source_name']} — {bn_datetime(q['published_at'], s.timezone)}"),
+                        unsafe_allow_html=True)
+        st.caption("উদ্ধৃতি কখনও বানানো বা বদলানো হয় না। বক্তার নাম স্বয়ংক্রিয়ভাবে সূত্রের লেখা থেকে নেওয়া — "
+                   "ব্যবহারের আগে মূল সূত্রে বক্তা ও প্রতিটি শব্দ মিলিয়ে নিন।")
+    else:
+        st.caption("এই খবরের সূত্রে উদ্ধৃতি-চিহ্নের মধ্যে কোনো বক্তব্য পাওয়া যায়নি।")
 
     st.markdown("**মূল সূত্র (খুলে মিলিয়ে নিন)**")
     for a in articles:
@@ -104,8 +122,11 @@ with tab_poster:
                                  format_func=lambda k: next(b["name"] for b in brands if b["key"] == k))
         brand = next(b for b in brands if b["key"] == brand_key)
         c1, c2 = st.columns(2)
+        default_template = brand.get("default_template", "classic")
+        if st.session_state.get("quote_card_story") == story_id:
+            default_template = "quote"  # opened from the "নেতাদের বক্তব্য" page
         template = c1.selectbox("টেমপ্লেট", list(TEMPLATES), format_func=TEMPLATES.get,
-                                index=list(TEMPLATES).index(brand.get("default_template", "classic")))
+                                index=list(TEMPLATES).index(default_template))
         sizes = c2.multiselect("সাইজ", list(SIZE_LABELS_BN), default=["feed", "story"],
                                format_func=SIZE_LABELS_BN.get)
         c3, c4 = st.columns(2)
@@ -113,6 +134,38 @@ with tab_poster:
         include_summary = c4.checkbox("সারাংশ দেখান", value=True)
 
         photo_path, credit, is_ai = None, "", False
+        quote_text, quote_speaker, quote_ok, quote_confirmed = "", "", True, False
+        if template == "quote":
+            st.markdown("**💬 উদ্ধৃতি কার্ড** — উদ্ধৃতি সবসময় মূল সূত্র থেকে হুবহু; কখনও বানানো, ছোট বা বদলানো নয়।")
+            CUSTOM = -1
+            options = list(range(len(quotes))) + [CUSTOM]
+            picked = st.session_state.get("quote_card_text")
+            idx = next((i for i, q in enumerate(quotes) if q["text"] == picked), 0)
+            choice = st.selectbox("উদ্ধৃতি বেছে নিন", options, index=idx if quotes else len(options) - 1,
+                                  format_func=lambda i: "✍️ অন্য উদ্ধৃতি (মূল প্রতিবেদন/ভিডিও থেকে হুবহু লিখব)"
+                                  if i == CUSTOM else f"“{quotes[i]['text'][:70]}” — {speaker_label_bn(quotes[i])}")
+            if choice == CUSTOM:
+                quote_text = st.text_area("উদ্ধৃতি (হুবহু, উদ্ধৃতি-চিহ্ন ছাড়া)", key=f"q_custom_{story_id}")
+                quote_confirmed = st.checkbox("আমি নিশ্চিত, এই কথাগুলো বক্তা হুবহু বলেছেন — মূল প্রতিবেদন/ভিডিও "
+                                              "নিজে দেখে মিলিয়েছি", key=f"q_conf_{story_id}")
+                st.warning("সংগৃহীত সূত্রে না থাকা উদ্ধৃতি ব্যবহার করলে দায় সম্পাদকের। অনিশ্চিত হলে ব্যবহার করবেন না।")
+                default_speaker = ""
+            else:
+                q = quotes[choice]
+                quote_text = q["text"]
+                default_speaker = q["speaker"] if q["speaker_basis"] == "pattern" else ""
+                if q["speaker_basis"] == "nearby":
+                    st.warning(f"বক্তা সম্ভবত {q['speaker']} — সূত্রে স্পষ্ট লেখা নেই। মূল সূত্র দেখে নাম লিখুন।")
+                elif not q["speaker"]:
+                    st.warning(f"{UNKNOWN_SPEAKER_BN}: সূত্রে বক্তার নাম স্পষ্ট নয়।")
+                if q.get("language") == "en":
+                    st.info("এটি মূল ইংরেজি উদ্ধৃতি। অনুবাদ করলে অর্থ বদলাতে পারে — তাই কার্ডে মূল ভাষাতেই থাকবে।")
+            quote_speaker = st.text_input("বক্তার নাম ও পরিচয় (মূল সূত্র অনুযায়ী)", default_speaker,
+                                          key=f"q_speaker_{story_id}_{choice}")
+            quote_ok = st.checkbox("মূল সূত্রে বক্তার নাম ও উদ্ধৃতির প্রতিটি শব্দ মিলিয়ে দেখেছি",
+                                   key=f"q_ok_{story_id}")
+            if not quote_ok:
+                st.caption("উদ্ধৃতি কার্ড বানাতে উপরের বাক্সে টিক দিন।")
         if template == "photo":
             st.markdown("**ছবি** — শুধু নিজস্ব, লাইসেন্সপ্রাপ্ত বা স্পষ্টভাবে লেবেল করা AI ছবি ব্যবহার করুন।")
             up = st.file_uploader("ছবি আপলোড (JPG/PNG)", type=["jpg", "jpeg", "png"])
@@ -132,11 +185,13 @@ with tab_poster:
         label = "🖼️ খসড়া পোস্টার তৈরি করুন" if draft else "🖼️ চূড়ান্ত পোস্টার তৈরি করুন"
         if draft:
             st.caption("অনুমোদনের আগে পোস্টারে 'খসড়া/DRAFT' জলছাপ থাকবে। অনুমোদনের পরে চূড়ান্ত পোস্টার তৈরি করুন।")
-        if st.button(label, type="primary", disabled=not sizes or (template == "photo" and not photo_path)):
+        blocked = not sizes or (template == "photo" and not photo_path) or (template == "quote" and not quote_ok)
+        if st.button(label, type="primary", disabled=blocked):
             try:
                 paths = make_posters(s, db, story_id, brand_key, template, sizes, photo_path=photo_path,
                                      photo_credit=credit, photo_is_ai=is_ai, breaking=breaking,
-                                     include_summary=include_summary)
+                                     include_summary=include_summary, quote_text=quote_text,
+                                     quote_speaker=quote_speaker, quote_confirmed=quote_confirmed)
                 st.session_state["last_posters"] = [str(p) for p in paths]
             except WorkflowError as exc:
                 st.error(str(exc))

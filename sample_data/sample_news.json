@@ -1,5 +1,5 @@
 {
-  "_note": "FICTIONAL SAMPLE DATA FOR TEST MODE ONLY. These are NOT real news reports. All sources are fake ('নমুনা সূত্র') and all links point to example.com. Never publish anything generated from this file.",
+  "_note": "FICTIONAL SAMPLE DATA FOR TEST MODE ONLY. These are NOT real news reports. All sources are fake ('নমুনা সূত্র') and all links point to example.com. Never publish anything generated from this file. Political speakers in these samples (e.g. 'নমুনা মন্ত্রী ক', 'Sample Leader D') are invented characters, not real people.",
   "items": [
     {
       "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
@@ -112,6 +112,41 @@
       "title": "Researchers publish study on monsoon patterns over the Bay of Bengal",
       "summary": "A research team published a study on changing monsoon patterns.",
       "minutes_ago": 1900, "language": "en", "region": "international", "category": "science"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/politics/assembly-budget-rural-roads",
+      "title": "বিধানসভায় বাজেট বিতর্ক: গ্রামের রাস্তায় বরাদ্দ বাড়ানোর ঘোষণা",
+      "summary": "পশ্চিমবঙ্গ বিধানসভার বাজেট অধিবেশনে নমুনা মন্ত্রী ক (কাল্পনিক চরিত্র) বলেন, “বাজেটে গ্রামের রাস্তার জন্য বরাদ্দ বাড়ানো হয়েছে। প্রতিটি পঞ্চায়েতে কাজ শুরু হবে।” বিরোধীরা খরচের হিসাব নিয়ে প্রশ্ন তোলেন।",
+      "minutes_ago": 15, "region": "west_bengal", "category": "politics"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/politics/budget-debate-rural-roads",
+      "title": "বিধানসভায় বাজেট বিতর্ক, গ্রামের রাস্তায় বরাদ্দ বাড়ানোর ঘোষণা মন্ত্রীর",
+      "summary": "“কাজ চলছে দ্রুত গতিতে,” বলেন নমুনা মন্ত্রী ক। বিধানসভায় বাজেট বিতর্কের জবাবি ভাষণে এই মন্তব্য করা হয়।",
+      "minutes_ago": 8, "region": "west_bengal", "category": "politics"
+    },
+    {
+      "source_id": "sample_b", "source_name": "নমুনা সূত্র খ (Sample Source B)", "reliability": 2,
+      "url": "https://example.com/sample-b/politics/assembly-walkout",
+      "title": "প্রশ্নোত্তর পর্বে হট্টগোল, বিধানসভা থেকে ওয়াকআউট বিরোধীদের",
+      "summary": "কাল্পনিক বিরোধী বিধায়ক খ বলেন, “আমাদের প্রশ্নের উত্তর দেওয়া হয়নি, তাই আমরা ওয়াকআউট করেছি।” এরপর স্পিকার কিছুক্ষণের জন্য সভা মুলতুবি করেন।",
+      "minutes_ago": 12, "region": "west_bengal", "category": "politics"
+    },
+    {
+      "source_id": "sample_a", "source_name": "নমুনা সূত্র ক (Sample Source A)", "reliability": 1,
+      "url": "https://example.com/sample-a/national/up-election-campaign-jobs",
+      "title": "উত্তরপ্রদেশ বিধানসভা নির্বাচনের প্রচারে কর্মসংস্থান নিয়ে সরব নমুনা জাতীয় নেতা গ",
+      "summary": "লখনউয়ের প্রচারসভায় নমুনা জাতীয় নেতা গ (কাল্পনিক চরিত্র) বলেন, “তরুণদের কাজের প্রশ্নই এবারের ভোটের প্রধান বিষয়।” নির্বাচন কমিশন এখনও ভোটের তারিখ ঘোষণা করেনি।",
+      "minutes_ago": 20, "region": "india", "category": "politics"
+    },
+    {
+      "source_id": "sample_f", "source_name": "Sample Source F (English)", "reliability": 1,
+      "url": "https://example.com/sample-f/national/parliament-jobs-debate",
+      "title": "Lok Sabha debate: fictional MP raises jobs issue in winter session",
+      "summary": "\"We will fight this election on jobs,\" said Sample Leader D, a fictional MP, during the Lok Sabha debate. The government side said a reply would come later in the session.",
+      "minutes_ago": 22, "language": "en", "region": "india", "category": "politics"
     }
   ]
 }

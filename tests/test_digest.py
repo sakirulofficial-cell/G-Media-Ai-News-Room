@@ -17,6 +17,7 @@ def test_place_detection():
 
 
 def test_bulletin_contains_important_new_stories_once(settings, db):
+    settings.digest_max_items = 50
     r = run_cycle(settings, db, now=NOW)
     assert r.digest_items >= 1 and r.alerts == 0  # bulletin replaces one-by-one alerts
     digest = db.recent_digests()[0]

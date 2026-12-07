@@ -1,6 +1,8 @@
 """Shared helpers for the Streamlit dashboard."""
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
 from newsroom.categorize import CATEGORY_LABELS_BN, REGION_LABELS_BN
@@ -32,6 +34,14 @@ div.stButton > button, div.stDownloadButton > button {min-height: 2.8rem; font-w
 .gm-score-lo {background:#e0e0e0; color:#111;} .gm-muted {color:#777; font-size:0.85rem;}
 .gm-banner {padding:10px 14px; border-radius:10px; background:#fff4cc; color:#5a4500;
             border:1px solid #f0d27a; margin-bottom:12px; font-size:0.95rem;}
+.gm-quote {border-left:5px solid #c8102e; background:#fff5f5; padding:10px 14px; border-radius:8px;
+            margin:6px 0 10px; font-size:1.08rem; font-weight:600; color:#1d1d1f; line-height:1.55;}
+.gm-quote .gm-who {display:block; margin-top:4px; font-weight:700; color:#c8102e; font-size:0.92rem;}
+.gm-quote .gm-src {display:block; font-weight:400; color:#777; font-size:0.8rem;}
+.gm-section {margin:14px 0 4px; padding:6px 12px; border-radius:8px; background:#1d1d1f; color:#fff;
+             font-weight:700; font-size:1.02rem;}
+.gm-hl {display:inline-block; padding:2px 10px; border-radius:999px; background:#ffe3e3; color:#8a0016;
+        font-size:0.85rem; font-weight:700; margin:2px 0;}
 </style>
 """
 
@@ -124,3 +134,19 @@ def stat_row(items: list[tuple[str, int | str]]) -> None:
         for label, v in items)
     st.markdown(f"<div style='display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px'>{cells}</div>",
                 unsafe_allow_html=True)
+
+
+def quote_html(text: str, speaker: str, source: str = "") -> str:
+    """Highlighted verbatim quote card (all values escaped)."""
+    src = f"<span class='gm-src'>সূত্র: {html.escape(source)}</span>" if source else ""
+    return (f"<div class='gm-quote'>“{html.escape(text)}”"
+            f"<span class='gm-who'>— {html.escape(speaker)}</span>{src}</div>")
+
+
+def section_html(title: str) -> str:
+    return f"<div class='gm-section'>{html.escape(title)}</div>"
+
+
+def highlight_html(label: str, people: list[str] | None = None) -> str:
+    who = f": {html.escape(', '.join(people))}" if people else ""
+    return f"<span class='gm-hl'>{html.escape(label)}{who}</span>"

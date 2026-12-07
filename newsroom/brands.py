@@ -17,7 +17,7 @@ from .config import FONTS_DIR, Settings
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
-TEMPLATES = {"classic": "ক্লাসিক", "bold": "বোল্ড", "photo": "ছবি সহ"}
+TEMPLATES = {"classic": "ক্লাসিক", "bold": "বোল্ড", "photo": "ছবি সহ", "quote": "উদ্ধৃতি কার্ড"}
 
 DEFAULT_BRANDS: dict[str, dict] = {
     "geye": {

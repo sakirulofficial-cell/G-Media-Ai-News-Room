@@ -10,6 +10,7 @@ from .db import Database
 from .dedup import find_matching_story, url_hash
 from .digest import run_digest
 from .fetcher import fetch_all
+from .priorities import load_priorities, refine
 from .scoring import score_story
 from .telegram import TelegramNotifier, format_alert
 from .textutils import utcnow
@@ -36,12 +37,12 @@ class RunReport:
                 + (f", ত্রুটি {len(self.errors)}টি" if self.errors else ""))
 
 
-def refresh_story(db: Database, story_id: int, now: datetime | None = None) -> dict:
+def refresh_story(db: Database, story_id: int, now: datetime | None = None, settings=None) -> dict:
     """Recompute verification + score for a story from all its articles."""
     story = db.get_story(story_id)
     articles = db.story_articles(story_id)
     result = verify_story(articles, now)
-    score, breakdown = score_story(story, articles, result.status, now)
+    score, breakdown = score_story(story, articles, result.status, now, load_priorities(settings))
     db.update_story(story_id, verification_status=result.status, verification=result.to_dict(),
                     score=score, score_breakdown=breakdown, source_count=result.source_count)
     return db.get_story(story_id)
@@ -60,6 +61,7 @@ def run_cycle(settings, db: Database, now: datetime | None = None, notifier: Tel
         window_start = (now - timedelta(hours=settings.max_article_age_hours)).isoformat()
         candidates = db.recent_articles(window_start)
         touched_new, touched_existing = set(), set()
+        priorities = load_priorities(settings)
 
         for raw in fetched.articles:
             h = url_hash(raw.url)
@@ -69,6 +71,7 @@ def run_cycle(settings, db: Database, now: datetime | None = None, notifier: Tel
             text = f"{raw.title} {raw.summary}"
             category = detect_category(text, raw.category_hint)
             region = detect_region(text, raw.region_hint)
+            category, region = refine(text, category, region, priorities)  # WB leaders/politics first
             story_id, _sim = find_matching_story(raw.title, raw.language, candidates, settings.duplicate_threshold)
             if story_id is None:
                 story_id = db.create_story({"title": raw.title, "category": category, "region": region,
@@ -91,7 +94,7 @@ def run_cycle(settings, db: Database, now: datetime | None = None, notifier: Tel
         report.updated_stories = len(touched_existing)
         notifier = notifier or TelegramNotifier(settings, db)
         for story_id in touched_new | touched_existing:
-            story = refresh_story(db, story_id, now)
+            story = refresh_story(db, story_id, now, settings)
             if story["status"] == "rejected" or settings.digest_enabled:
                 continue  # with the bulletin on, stories are announced there instead (no duplicates)
             if not story["alerted"] and story["score"] >= settings.alert_min_score:

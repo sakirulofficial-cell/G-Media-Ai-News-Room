@@ -89,4 +89,33 @@ def test_mobile_review_flow(server):
         page.goto(server + "/live", wait_until="networkidle")
         page.wait_for_selector("text=কপি করার জন্য পুরো লেখা", timeout=30_000)
         assert page.locator("text=📍").count() >= 1
+        # West Bengal section comes first in the bulletin, with highlighted quotes
+        assert page.locator(".gm-section").first.inner_text().strip().endswith("পশ্চিমবঙ্গ")
+        assert page.locator(".gm-quote").count() >= 1
+        browser.close()
+
+
+def test_mobile_quote_card_flow(server):
+    from playwright.sync_api import sync_playwright
+
+    exe = os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(server + "/quotes", wait_until="networkidle")
+        page.wait_for_selector(".gm-quote", timeout=30_000)
+        assert page.locator(".gm-section").first.inner_text().strip().endswith("পশ্চিমবঙ্গ")
+        page.get_by_role("button", name="🖼️ উদ্ধৃতি কার্ড বানান").first.click()
+        page.wait_for_selector("text=১. যাচাই", timeout=30_000)
+        page.get_by_role("tab", name="২. কনটেন্ট").click()
+        page.get_by_role("button", name="তৈরি করুন").first.click()
+        page.wait_for_selector("text=সম্পাদনা সংরক্ষণ করুন", timeout=30_000)
+        page.get_by_role("tab", name="৩. পোস্টার").click()
+        page.wait_for_selector("text=উদ্ধৃতি কার্ড", timeout=30_000)
+        button = page.get_by_role("button", name="খসড়া পোস্টার তৈরি করুন")
+        assert button.is_disabled()  # editor must confirm speaker and wording first
+        page.get_by_text("মূল সূত্রে বক্তার নাম ও উদ্ধৃতির প্রতিটি শব্দ মিলিয়ে দেখেছি").click()
+        page.wait_for_timeout(800)
+        button.click()
+        page.wait_for_selector("[data-testid='stImage']", timeout=30_000)
         browser.close()

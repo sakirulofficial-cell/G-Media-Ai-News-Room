@@ -19,6 +19,8 @@ in plain language. Code, comments, commit messages and identifiers stay in Engli
    Telegram is allowed only as an internal team channel.
 2. **Never fabricate.** Generated text may only use facts from the source articles. No invented quotes, numbers,
    names or events. Keep `newsroom/ai/guards.py` checks on every generated text, whatever the provider.
+   Quotations are only ever copied verbatim from a source (`newsroom/quotes.py`): never paraphrased, shortened or
+   translated, and never attributed to a speaker the source text does not name. Sample/test speakers are fictional.
 3. **Human approval is mandatory.** Content is final only after a named editor completes the approval checklist
    (`newsroom/content.py`). Any edit after approval returns the story to draft. Unapproved posters carry a
    DRAFT watermark; sample-data posters carry a SAMPLE watermark.
@@ -49,12 +51,14 @@ newsroom/            core package (no Streamlit imports here)
   fetcher.py         sample data / RSS fetching       dedup.py      URL + headline duplicate detection
   categorize.py      category & region keywords       verification.py  verification assistance flags
   scoring.py         editorial priority score 0-100   pipeline.py   one monitoring cycle
+  priorities.py      WB-first leader/politics list    quotes.py     verbatim quote finder + speaker
   content.py         generate/edit/approve/package    poster.py     poster renderer
   brands.py          brand settings, logos, fonts     telegram.py   Telegram notifier (dry-run default)
   worker.py          APScheduler 24x7 worker          digest.py     5-minute update bulletin
   ai/                providers: mock (free), anthropic (paid); cost.py budgets; guards.py anti-fabrication
 app/                 Streamlit dashboard (main.py + views/)
 config/sources.yaml  RSS sources with reliability tiers
+config/priorities.yaml  WB/national leaders & political keywords (names only; dashboard copy in data/ wins)
 sample_data/         FICTIONAL sample news for test mode
 assets/fonts/        bundled OFL Bengali fonts
 tests/               pytest suite (test_dashboard_e2e.py runs with RUN_E2E=1)

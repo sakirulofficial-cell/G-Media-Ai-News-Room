@@ -63,6 +63,7 @@ for tab, brand in zip(tabs, brands):
             st.markdown("**প্রিভিউ**")
             spec = PosterSpec(headline="এখানে খবরের শিরোনাম দেখাবে — ব্র্যান্ড প্রিভিউ", brand=brand,
                               template=brand.get("default_template", "classic") if brand.get("default_template") != "photo" else "classic",
+                              quote_text="এখানে সূত্র থেকে নেওয়া হুবহু উদ্ধৃতি দেখাবে", quote_speaker="বক্তার নাম",
                               category_label="নমুনা", subtext="এটি শুধু ডিজাইন দেখার জন্য একটি নমুনা লেখা।",
                               source_line="সূত্র: নমুনা", date_line="", draft=False, sample=False)
             st.image(render_poster(spec, s), width=320)

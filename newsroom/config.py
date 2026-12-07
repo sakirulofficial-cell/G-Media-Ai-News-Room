@@ -64,6 +64,7 @@ class Settings:
     digest_enabled: bool = True         # send one bulletin per cycle with all new important stories
     digest_min_score: int = 50          # stories at/above this score go into the bulletin
     digest_max_items: int = 10
+    digest_national_slots: int = 3      # places kept for national/international news (West Bengal fills the rest)
     digest_use_ai: bool = False         # PAID: write bulletin items with AI (needs paid AI enabled too)
 
     # --- AI provider & cost controls -------------------------------------
@@ -152,6 +153,7 @@ def load_settings(env_file: str | os.PathLike | None = None, **overrides) -> Set
         digest_enabled=_bool(e("DIGEST_ENABLED"), True),
         digest_min_score=_int(e("DIGEST_MIN_SCORE"), 50),
         digest_max_items=max(1, _int(e("DIGEST_MAX_ITEMS"), 10)),
+        digest_national_slots=max(0, _int(e("DIGEST_NATIONAL_SLOTS"), 3)),
         digest_use_ai=_bool(e("DIGEST_USE_AI"), False),
         ai_provider=(e("AI_PROVIDER") or "mock").strip().lower(),
         ai_model=e("AI_MODEL") or "claude-opus-5-5",

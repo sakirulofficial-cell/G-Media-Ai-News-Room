@@ -395,9 +395,11 @@ class Database:
 
     # ------------------------------------------------------------- digests --
     def stories_for_digest(self, min_score: int, limit: int) -> list[dict]:
+        """Not-yet-bulletined stories: West Bengal first, then India, then the world (score within each)."""
         return self._all(
             "SELECT * FROM stories WHERE digested_at IS NULL AND status != 'rejected' AND score >= ? "
-            "ORDER BY score DESC, first_seen_at DESC LIMIT ?", (min_score, limit))
+            "ORDER BY CASE region WHEN 'west_bengal' THEN 0 WHEN 'india' THEN 1 ELSE 2 END, "
+            "score DESC, first_seen_at DESC LIMIT ?", (min_score, limit))
 
     def mark_digested(self, story_ids: list[int]) -> None:
         now = _now()
