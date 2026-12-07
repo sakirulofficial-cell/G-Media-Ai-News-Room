@@ -47,10 +47,15 @@ for d in digests:
                 st.write(item["short"])
                 for q in item.get("quotes") or []:
                     st.markdown(ui.quote_html(q["text"], q["speaker"], q.get("source_name", "")), unsafe_allow_html=True)
-                c1, c2 = st.columns([3, 1])
+                if item.get("theme"):
+                    st.caption(f"🎨 থিম: {item['theme']}")
+                c1, c2, c3 = st.columns([3, 1, 1])
                 c1.markdown(f"🔗 [{item['source_name']}]({item['source_url']}) — "
                             f"{bn_datetime(item['published_at'], s.timezone)}")
-                if c2.button("রিভিউ →", key=f"live_{d['id']}_{item['story_id']}"):
+                if c2.button("🎨 কিট", key=f"live_kit_{d['id']}_{item['story_id']}"):
+                    st.session_state["story_id"] = item["story_id"]
+                    st.switch_page("views/kit.py")
+                if c3.button("রিভিউ →", key=f"live_{d['id']}_{item['story_id']}"):
                     ui.open_story(item["story_id"])
         if any(i.get("quotes") for i in d["items"]):
             st.caption(QUOTE_NOTE)

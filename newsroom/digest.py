@@ -18,6 +18,7 @@ from .ai.mock import TemplateProvider
 from .categorize import CATEGORY_LABELS_BN, place_label_bn
 from .priorities import analyze, load_priorities
 from .quotes import extract_quotes, speaker_label_bn
+from .design_kit import short_theme
 from .content import WorkflowError, generate_content, primary_article
 from .dedup import strip_tracking
 from .telegram import MAX_TEXT, TelegramNotifier, esc
@@ -113,6 +114,7 @@ def build_item(settings, db, story: dict, provider) -> dict:
         "region": story["region"],
         "highlight": prio.label_bn,
         "people": prio.people,
+        "theme": short_theme(story, any(q["speaker"] for q in quotes)),
         "quotes": [{"text": q["text"], "speaker": speaker_label_bn(q), "language": q["language"],
                     "source_name": q["source_name"]} for q in quotes],
     }
@@ -150,6 +152,8 @@ def _item_text(n: int, item: dict, tz: str) -> str:
         lines.insert(1, f"{esc(item['highlight'])}{who}")
     for q in item.get("quotes") or []:
         lines.insert(-2, f"💬 <b><i>“{esc(q['text'])}”</i></b> — {esc(q['speaker'])}")
+    if item.get("theme"):
+        lines.insert(-1, f"🎨 থিম: {esc(item['theme'])}")
     return "\n".join(lines)
 
 
@@ -184,7 +188,8 @@ def format_plain(items: list[dict], tz: str, created_at=None) -> str:
         for n, i in numbered:
             quotes = "".join(f"💬 “{q['text']}” — {q['speaker']}\n" for q in i.get("quotes") or [])
             out.append(f"\n{to_bn_digits(n)}. {i['title']}\n📍 {i['place']} · {i['category']}\n{i['short']}\n"
-                       f"{quotes}সূত্র: {i['source_name']} — {bn_datetime(i['published_at'], tz)}\n"
+                       f"{quotes}" + (f"🎨 থিম: {i['theme']}\n" if i.get("theme") else "")
+                       + f"সূত্র: {i['source_name']} — {bn_datetime(i['published_at'], tz)}\n"
                        f"{i['source_url']}")
     if any(i.get("quotes") for i in items):
         out.append("\n" + QUOTE_NOTE)

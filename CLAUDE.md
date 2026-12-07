@@ -6,7 +6,7 @@ This file is read by Claude Code at the start of every session. Follow it for al
 
 AI-assisted newsroom for **G Media**, a Bengali digital media organisation that runs the brands **G Eye** and
 **G Bangla** (West Bengal, India). The system monitors news sources, helps editors verify and prioritise stories,
-drafts Bengali content and branded posters, and notifies the team on Telegram. **Humans make every editorial
+drafts Bengali content, design kits (editors design posters themselves) and optional branded posters, and notifies the team on Telegram. **Humans make every editorial
 decision and publish everything manually.**
 
 The owner has no coding experience: **explain all progress, instructions and questions to the owner in Bengali**,
@@ -52,6 +52,7 @@ newsroom/            core package (no Streamlit imports here)
   categorize.py      category & region keywords       verification.py  verification assistance flags
   scoring.py         editorial priority score 0-100   pipeline.py   one monitoring cycle
   priorities.py      WB-first leader/politics list    quotes.py     verbatim quote finder + speaker
+  design_kit.py      theme/text/news/sources kit for editors who design posters themselves
   content.py         generate/edit/approve/package    poster.py     poster renderer
   brands.py          brand settings, logos, fonts     telegram.py   Telegram notifier (dry-run default)
   worker.py          APScheduler 24x7 worker          digest.py     5-minute update bulletin

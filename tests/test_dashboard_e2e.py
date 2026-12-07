@@ -67,9 +67,13 @@ def test_mobile_review_flow(server):
         page.get_by_role("button", name="তৈরি করুন").first.click()
         page.wait_for_selector("text=সম্পাদনা সংরক্ষণ করুন", timeout=30_000)
 
-        page.get_by_role("tab", name="৩. পোস্টার").click()
+        page.get_by_role("tab", name="৫. পোস্টার (ঐচ্ছিক)").click()
         page.get_by_role("button", name="খসড়া পোস্টার তৈরি করুন").click()
         page.wait_for_selector("[data-testid='stImage']", timeout=30_000)
+
+        page.get_by_role("tab", name="৩. ডিজাইন কিট").click()
+        page.wait_for_selector("text=পুরো কিট ডাউনলোড", timeout=30_000)
+        assert page.locator("text=থিম").first.is_visible()
 
         page.get_by_role("tab", name="৪. অনুমোদন ও ডাউনলোড").click()
         page.wait_for_timeout(800)
@@ -110,8 +114,8 @@ def test_mobile_quote_card_flow(server):
         page.get_by_role("tab", name="২. কনটেন্ট").click()
         page.get_by_role("button", name="তৈরি করুন").first.click()
         page.wait_for_selector("text=সম্পাদনা সংরক্ষণ করুন", timeout=30_000)
-        page.get_by_role("tab", name="৩. পোস্টার").click()
-        page.wait_for_selector("text=উদ্ধৃতি কার্ড", timeout=30_000)
+        page.get_by_role("tab", name="৫. পোস্টার (ঐচ্ছিক)").click()
+        page.wait_for_selector("text=উদ্ধৃতি বেছে নিন", timeout=30_000)
         button = page.get_by_role("button", name="খসড়া পোস্টার তৈরি করুন")
         assert button.is_disabled()  # editor must confirm speaker and wording first
         page.get_by_text("মূল সূত্রে বক্তার নাম ও উদ্ধৃতির প্রতিটি শব্দ মিলিয়ে দেখেছি").click()

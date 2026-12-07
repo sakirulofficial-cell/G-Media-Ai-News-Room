@@ -254,6 +254,8 @@ def build_package_zip(settings, db, story_id: int, brand_key: str) -> bytes:
             z.write(p["path"], f"posters/{Path(p['path']).name}")
         z.writestr("caption.txt", caption)
         z.writestr("headline.txt", content["headline"])
+        from .design_kit import build_kit, format_kit_text  # local import: design_kit imports this module
+        z.writestr("design_kit.txt", format_kit_text(build_kit(settings, db, story_id, brand_key)))
         z.writestr("sources.txt", "\n\n".join(
             f"{a['source_name']}\n{a['url']}\nপ্রকাশ: {bn_datetime(a.get('published_at'), settings.timezone)}"
             for a in articles))

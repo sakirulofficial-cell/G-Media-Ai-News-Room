@@ -42,8 +42,13 @@ st.markdown(ui.story_meta_html(story), unsafe_allow_html=True)
 if prio.level:
     st.markdown(ui.highlight_html(prio.label_bn, prio.people), unsafe_allow_html=True)
 
-tab_verify, tab_content, tab_poster, tab_approve = st.tabs(
-    ["১. যাচাই", "২. কনটেন্ট", "৩. পোস্টার", "৪. অনুমোদন ও ডাউনলোড"])
+tab_verify, tab_content, tab_kit, tab_approve, tab_poster = st.tabs(
+    ["১. যাচাই", "২. কনটেন্ট", "৩. ডিজাইন কিট", "৪. অনুমোদন ও ডাউনলোড", "৫. পোস্টার (ঐচ্ছিক)"])
+
+# -------------------------------------------------------------- design kit --
+with tab_kit:
+    st.caption("পোস্টার নিজে ডিজাইন করুন: থিম, লেখা, খবর ও সূত্র এখানে। লেখা বদলাতে '২. কনটেন্ট' ট্যাব।")
+    ui.render_kit(s, db, story_id, key="review_kit")
 
 # ------------------------------------------------------------------ verify --
 with tab_verify:
@@ -114,6 +119,7 @@ with tab_content:
 
 # ------------------------------------------------------------------ poster --
 with tab_poster:
+    st.caption("ঐচ্ছিক — নিজে ডিজাইন করলে এই ট্যাব লাগবে না। দ্রুত খসড়া/নমুনা দেখতে চাইলে ব্যবহার করুন।")
     if not content:
         st.info("আগে '২. কনটেন্ট' ট্যাবে কনটেন্ট তৈরি করুন।")
     else:
@@ -209,7 +215,8 @@ with tab_approve:
         finals = [p for p in db.story_posters(story_id, final_only=True)
                   if p["brand_key"] == bkey and p["content_id"] == content["id"] and Path(p["path"]).exists()]
         if not finals:
-            st.info("এই ব্র্যান্ডের চূড়ান্ত পোস্টার এখনও তৈরি হয়নি — '৩. পোস্টার' ট্যাবে তৈরি করুন।")
+            st.info("প্যাকেজে ক্যাপশন, সূত্র ও ডিজাইন কিট আছে। নিজে ডিজাইন করলে পোস্টার এখানে দরকার নেই; "
+                    "স্বয়ংক্রিয় পোস্টার চাইলে '৫. পোস্টার (ঐচ্ছিক)' ট্যাব।")
         for p in finals:
             st.image(p["path"], width=240)
             st.download_button(f"⬇️ {Path(p['path']).name}", Path(p["path"]).read_bytes(),
@@ -247,7 +254,7 @@ with tab_approve:
         if a1.button("✅ অনুমোদন করুন", type="primary", disabled=not content, width="stretch"):
             try:
                 approve_story(db, story_id, editor, checks)
-                st.success("অনুমোদিত! এখন '৩. পোস্টার' ট্যাবে চূড়ান্ত পোস্টার তৈরি করুন।")
+                st.success("অনুমোদিত! '৩. ডিজাইন কিট' থেকে থিম ও লেখা নিয়ে পোস্টার ডিজাইন করুন।")
                 st.rerun()
             except WorkflowError as exc:
                 st.error(str(exc))
