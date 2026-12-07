@@ -5,6 +5,7 @@ from newsroom.ai import provider_status_bn
 from newsroom.ai.cost import check_budget
 from newsroom.fetcher import fetch_feed, load_sources
 from newsroom.poster import bengali_shaping_available
+from newsroom.priorities import Priorities, load_priorities, save_priorities
 from newsroom.security import mask_secret
 from newsroom.textutils import age_text_bn, bn_datetime
 
@@ -37,6 +38,49 @@ for r in db.recent_runs(10):
              f"নতুন {r['new_articles']} · ডুপ্লিকেট {r['duplicates']} · নতুন খবর {r['new_stories']} · অ্যালার্ট {r['alerts']}")
     for e in errs[:3]:
         st.caption(e)
+
+st.subheader("👥 নেতা-মন্ত্রীর তালিকা (অগ্রাধিকার)")
+st.caption("এই তালিকার নাম বা শব্দ থাকলে খবরটি আগে আসে: পশ্চিমবঙ্গের নেতা-মন্ত্রী ও রাজনীতি সবার আগে, তারপর জাতীয়। "
+           "পদ বদলায় — তাই শুধু নাম রাখুন এবং তালিকা নিয়মিত হালনাগাদ করুন।")
+pr = load_priorities(s)
+
+
+def _people_text(people):
+    return "\n".join(" | ".join([p["name"]] + [a for a in p["aliases"] if a != p["name"]]) for p in people)
+
+
+def _parse_people(text):
+    out = []
+    for line in text.splitlines():
+        parts = [x.strip() for x in line.split("|") if x.strip()]
+        if parts:
+            out.append({"name": parts[0], "aliases": list(dict.fromkeys(parts))})
+    return out
+
+
+with st.expander("✏️ তালিকা দেখুন / বদলান"):
+    st.markdown("প্রতি লাইনে একজন: **নাম | অন্য বানান | English spelling**  \n"
+                "যেমন: `মমতা বন্দ্যোপাধ্যায় | মমতা ব্যানার্জি | Mamata Banerjee`  \n"
+                "শুধু 'মমতা', 'রাহুল'-এর মতো ছোট নাম দেবেন না — অন্য খবরেও মিলে যাবে।")
+    with st.form("priorities_form"):
+        wb_people = st.text_area("🟥 পশ্চিমবঙ্গের নেতা-মন্ত্রী", _people_text(pr.west_bengal_people), height=220)
+        wb_words = st.text_area("🟥 পশ্চিমবঙ্গের রাজনীতির শব্দ (প্রতি লাইনে একটি)",
+                                "\n".join(pr.west_bengal_politics_keywords), height=150)
+        nat_people = st.text_area("🇮🇳 জাতীয় নেতা", _people_text(pr.national_people), height=200)
+        nat_words = st.text_area("🇮🇳 জাতীয় রাজনীতির শব্দ — যখন যেটা গুরুত্বপূর্ণ (যেমন কোনো রাজ্যের নির্বাচন)",
+                                 "\n".join(pr.national_politics_keywords), height=150)
+        if st.form_submit_button("💾 তালিকা সংরক্ষণ করুন", type="primary"):
+            new = Priorities.from_dict({
+                "points": pr.points,
+                "west_bengal_people": _parse_people(wb_people),
+                "national_people": _parse_people(nat_people),
+                "west_bengal_politics_keywords": [w.strip() for w in wb_words.splitlines() if w.strip()],
+                "west_bengal_only_keywords": pr.west_bengal_only_keywords,
+                "national_politics_keywords": [w.strip() for w in nat_words.splitlines() if w.strip()],
+            })
+            save_priorities(s, new)
+            st.success("সংরক্ষিত হয়েছে। নতুন খবরে এখন থেকে এই তালিকা ব্যবহার হবে।")
+    st.caption(f"এখন ব্যবহৃত ফাইল: {pr.source_file}")
 
 st.subheader("📡 খবরের সূত্র (RSS)")
 sources = load_sources(s.sources_file)

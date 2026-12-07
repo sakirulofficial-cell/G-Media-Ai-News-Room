@@ -17,6 +17,8 @@ from .brands import get_brand
 from .dedup import strip_tracking
 from .categorize import CATEGORY_LABELS_BN
 from .poster import PosterSpec, render_poster, save_poster
+from .priorities import load_priorities
+from .quotes import extract_quotes, quote_in_source, speaker_label_bn
 from .textutils import bn_datetime, utcnow
 
 APPROVAL_CHECKLIST = {
@@ -82,14 +84,24 @@ def assemble_caption(body: str, hashtags: list[str], articles: list[dict], tz: s
     return "\n\n".join(parts)
 
 
+def quote_line(q: dict) -> str:
+    """Highlighted quote line for captions — the quote text is copied verbatim from the source."""
+    note = " (মূল ইংরেজি উদ্ধৃতি)" if q.get("language") == "en" else ""
+    return f"💬 “{q['text']}” — {speaker_label_bn(q)}{note}"
+
+
 # ----------------------------------------------------------- generation ----
 def _back_to_draft_if_needed(db, story: dict) -> None:
     if story["status"] in ("new", "approved"):
         db.update_story(story["id"], status="draft", approved_by=None, approved_at=None, approval_checklist=None)
 
 
-def generate_content(settings, db, story_id: int, provider=None) -> int:
-    """Generate a Bengali content package for a story. Returns content id."""
+def generate_content(settings, db, story_id: int, provider=None, mark_draft: bool = True) -> int:
+    """Generate a Bengali content package for a story. Returns content id.
+
+    ``mark_draft=False`` is used by the automatic 5-minute bulletin: the text is saved for the editor
+    but the story stays in the "new" queue until someone opens it.
+    """
     inp, articles = story_input(db, story_id)
     provider = provider or get_provider(settings, db)
     try:
@@ -99,13 +111,19 @@ def generate_content(settings, db, story_id: int, provider=None) -> int:
     warnings = list(gen.notes)
     warnings += check_against_source([gen.headline, gen.poster_text, gen.summary, gen.caption_body],
                                      source_text(articles))
-    caption = assemble_caption(gen.caption_body, gen.hashtags, articles, settings.timezone)
+    caption_body = gen.caption_body
+    quotes = [q for q in extract_quotes(articles, load_priorities(settings)) if q["speaker"]][:1]
+    if quotes and quote_line(quotes[0]) not in caption_body:  # highlighted, even if the body quotes it too
+        caption_body = caption_body.rstrip() + "\n\n" + quote_line(quotes[0])
+        warnings.append("💬 ক্যাপশনে সূত্রের হুবহু উদ্ধৃতি যোগ হয়েছে — বক্তার নাম ও শব্দ মূল সূত্রে মিলিয়ে নিন।")
+    caption = assemble_caption(caption_body, gen.hashtags, articles, settings.timezone)
     content_id = db.add_content(story_id, {
         "headline": gen.headline, "poster_text": gen.poster_text, "summary": gen.summary,
         "caption": caption, "hashtags": gen.hashtags, "provider": gen.provider, "model": gen.model,
         "ai_generated": gen.ai_generated, "human_edited": False, "warnings": warnings,
     })
-    _back_to_draft_if_needed(db, db.get_story(story_id))
+    if mark_draft:
+        _back_to_draft_if_needed(db, db.get_story(story_id))
     return content_id
 
 
@@ -162,14 +180,24 @@ def reopen_story(db, story_id: int) -> None:
 # -------------------------------------------------------------- posters ----
 def build_poster_spec(settings, db, story_id: int, brand_key: str, template: str, size: str,
                       photo_path: str | None = None, photo_credit: str = "", photo_is_ai: bool = False,
-                      breaking: bool = False, include_summary: bool = True) -> PosterSpec:
+                      breaking: bool = False, include_summary: bool = True, quote_text: str = "",
+                      quote_speaker: str = "", quote_confirmed: bool = False) -> PosterSpec:
     story = db.get_story(story_id)
     content = db.latest_content(story_id)
     if not content:
         raise WorkflowError("আগে কনটেন্ট তৈরি করুন")
+    articles = db.story_articles(story_id)
+    quote_text, quote_speaker = " ".join(quote_text.split()), " ".join(quote_speaker.split())
+    if template == "quote":
+        if not quote_text:
+            raise WorkflowError("উদ্ধৃতি কার্ডের জন্য একটি উদ্ধৃতি বেছে নিন")
+        if not quote_speaker or quote_speaker.startswith("বক্তা যাচাই") or "যাচাই করুন" in quote_speaker:
+            raise WorkflowError("মূল সূত্র দেখে বক্তার নাম লিখুন (বক্তা নিশ্চিত না হলে উদ্ধৃতি কার্ড বানাবেন না)")
+        if not quote_in_source(quote_text, articles) and not quote_confirmed:
+            raise WorkflowError("এই উদ্ধৃতিটি সংগৃহীত সূত্রে হুবহু পাওয়া যায়নি। মূল প্রতিবেদন/ভিডিওতে হুবহু "
+                                "মিলিয়ে নিশ্চিত করুন, নইলে ব্যবহার করবেন না।")
     if photo_path and not photo_credit.strip() and not photo_is_ai:
         raise WorkflowError("ছবির ক্রেডিট/লাইসেন্স তথ্য লিখুন (যেমন: 'G Media নিজস্ব' বা ফটোগ্রাফারের নাম)")
-    articles = db.story_articles(story_id)
     main = primary_article(articles)
     names = []
     for a in sorted(articles, key=lambda a: int(a.get("source_reliability", 3))):
@@ -183,6 +211,8 @@ def build_poster_spec(settings, db, story_id: int, brand_key: str, template: str
         date_line=bn_datetime(main.get("published_at"), settings.timezone, with_time=False),
         photo_path=photo_path, photo_credit=photo_credit.strip(), photo_is_ai=photo_is_ai, breaking=breaking,
         draft=story["status"] != "approved", sample=bool(story["is_sample"]),
+        quote_text=quote_text if template == "quote" else "",
+        quote_speaker=quote_speaker if template == "quote" else "",
     )
 
 
@@ -191,7 +221,10 @@ def make_posters(settings, db, story_id: int, brand_key: str, template: str, siz
     paths = []
     for size in sizes:
         spec = build_poster_spec(settings, db, story_id, brand_key, template, size, **kwargs)
-        img = render_poster(spec, settings)
+        try:
+            img = render_poster(spec, settings)
+        except ValueError as exc:  # e.g. quote too long to show in full
+            raise WorkflowError(str(exc)) from exc
         final = not spec.draft
         path = save_poster(img, settings, story_id, brand_key, template, size, final)
         content = db.latest_content(story_id)
@@ -221,6 +254,8 @@ def build_package_zip(settings, db, story_id: int, brand_key: str) -> bytes:
             z.write(p["path"], f"posters/{Path(p['path']).name}")
         z.writestr("caption.txt", caption)
         z.writestr("headline.txt", content["headline"])
+        from .design_kit import build_kit, format_kit_text  # local import: design_kit imports this module
+        z.writestr("design_kit.txt", format_kit_text(build_kit(settings, db, story_id, brand_key)))
         z.writestr("sources.txt", "\n\n".join(
             f"{a['source_name']}\n{a['url']}\nপ্রকাশ: {bn_datetime(a.get('published_at'), settings.timezone)}"
             for a in articles))

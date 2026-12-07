@@ -2,11 +2,13 @@
 
 Sizes:   feed  = 1080 x 1350 (4:5, Facebook/Instagram feed)
          story = 1080 x 1920 (9:16, Reels/Stories)
-Templates: classic, bold, photo
+Templates: classic, bold, photo, quote (highlighted verbatim quotation card)
 
 Compliance built in:
 * Unapproved posters always carry a "খসড়া / DRAFT" watermark.
 * Posters made from sample data carry a "নমুনা / SAMPLE" watermark.
+* Quote cards show the quotation IN FULL (never shortened) with the speaker and source; a quote
+  that does not fit is refused rather than cut.
 * Photos must have a credit line; AI-made images get a visible
   "AI-generated illustration" label so they are never mistaken for real photos.
 """
@@ -41,6 +43,8 @@ class PosterSpec:
     breaking: bool = False
     draft: bool = True
     sample: bool = False
+    quote_text: str = ""
+    quote_speaker: str = ""
 
 
 def bengali_shaping_available() -> bool:
@@ -162,6 +166,53 @@ def _watermark(canvas: Image.Image, text: str, color=(255, 255, 255), alpha=70) 
     return out.convert("RGB")
 
 
+QUOTE_TOO_LONG_BN = ("উদ্ধৃতিটি পোস্টারে পুরোটা ধরছে না। উদ্ধৃতি কখনও কেটে ছোট করা হয় না — "
+                     "অন্য (ছোট) উদ্ধৃতি বেছে নিন বা সাধারণ টেমপ্লেট ব্যবহার করুন।")
+
+
+def _fit_full(text: str, family: str, weight: str, max_width: int, max_height: int, max_size: int,
+              min_size: int, settings):
+    """Like fit_text but never truncates: raises ValueError when the text cannot fit in full."""
+    size = max_size
+    while size >= min_size:
+        font = load_font(family, weight, size, settings)
+        lines = wrap_text(text, font, max_width)
+        if len(lines) * _line_height(font) <= max_height and all(font.getlength(x) <= max_width for x in lines):
+            return font, lines
+        size -= 3
+    raise ValueError(QUOTE_TOO_LONG_BN)
+
+
+def _draw_quote(d, spec: PosterSpec, family, settings, W, H, pad, top, bottom, story, accent, text_c,
+                secondary) -> None:
+    """Quote card body: category pill, big quote mark, the verbatim quote, '— speaker'."""
+    y = top + (60 if story else 44)
+    pill_font = load_font(family, "bold", 36 if story else 32, settings)
+    if spec.category_label:
+        _pill(d, pad, y, spec.category_label, pill_font, accent, secondary)
+    y += _line_height(pill_font) + 20 + (40 if story else 24)
+    mark_font = load_font("Noto Serif Bengali", "bold", 260 if story else 210, settings)
+    mark_h = 150 if story else 120
+
+    speaker_font = load_font(family, "bold", 46 if story else 40, settings)
+    speaker = f"— {spec.quote_speaker}" if spec.quote_speaker else ""
+    sp_font, sp_lines = (_fit_full(speaker, family, "bold", W - 2 * pad, _line_height(speaker_font) * 2,
+                                   46 if story else 40, 28, settings) if speaker else (speaker_font, []))
+    speaker_block = len(sp_lines) * _line_height(sp_font) + 56
+    room = bottom - 50 - y - mark_h - speaker_block
+    q_font, q_lines = _fit_full(spec.quote_text, family, "semibold", W - 2 * pad, room,
+                                92 if story else 76, 34, settings)
+    # centre quote mark + quote + speaker as one block in the space that is left
+    used = mark_h + len(q_lines) * _line_height(q_font) + speaker_block
+    y += max(0, (bottom - 50 - y - used) * 2 // 5)
+    d.text((pad - 10, y - (70 if story else 56)), "“", font=mark_font, fill=accent)
+    y += mark_h
+    y = _draw_lines(d, q_lines, q_font, pad, y, text_c)
+    d.rectangle((pad, y + 18, pad + 120, y + 26), fill=accent)
+    y += 56
+    _draw_lines(d, sp_lines, sp_font, pad, y, accent)
+
+
 # --------------------------------------------------------------- render ----
 def render_poster(spec: PosterSpec, settings: Settings | None = None) -> Image.Image:
     W, H = SIZES[spec.size]
@@ -172,6 +223,8 @@ def render_poster(spec: PosterSpec, settings: Settings | None = None) -> Image.I
     story = spec.size == "story"
     pad = 64
     template = spec.template if (spec.template != "photo" or spec.photo_path) else "classic"
+    if template == "quote" and not spec.quote_text.strip():
+        raise ValueError("উদ্ধৃতি কার্ডের জন্য উদ্ধৃতির লেখা দরকার")
 
     # ---- background
     if template == "bold":
@@ -224,47 +277,51 @@ def render_poster(spec: PosterSpec, settings: Settings | None = None) -> Image.I
             _pill(d, pad, y + 24, AI_LABEL, ai_font, (255, 214, 0), (0, 0, 0), pad_x=18, pad_y=6)
         y += photo_h - 40
 
-    # ---- layout: pills, headline, subtext
-    pill_font = load_font(family, "bold", 36 if story else 32, settings)
-    pill_h = _line_height(pill_font) + 20
-    y += 40 if template != "photo" else 0
-    if template == "bold":
-        y = header_h + 30
-    bottom_limit = H - footer_h - 40
-    if template == "bold":
-        bottom_limit = int(H * (0.60 if not story else 0.62))
+    if template == "quote":
+        _draw_quote(d, spec, family, settings, W, H, pad, header_h + 8, H - footer_h, story, accent, text_c,
+                    secondary)
+    else:
+        # ---- layout: pills, headline, subtext
+        pill_font = load_font(family, "bold", 36 if story else 32, settings)
+        pill_h = _line_height(pill_font) + 20
+        y += 40 if template != "photo" else 0
+        if template == "bold":
+            y = header_h + 30
+        bottom_limit = H - footer_h - 40
+        if template == "bold":
+            bottom_limit = int(H * (0.60 if not story else 0.62))
 
-    sub_font, sub_lines, sub_block = None, [], 0
-    if spec.subtext:
-        sub_max_lines = 4 if story else 3
-        if template == "photo" and not story:
-            sub_max_lines = 2
-        sub_font, sub_lines = fit_text(spec.subtext, family, "regular", W - 2 * pad, 10_000,
-                                       40 if story else 34, 28, settings, max_lines=sub_max_lines)
-        sub_block = len(sub_lines) * _line_height(sub_font)
-    head_max = (116 if story else 96) if template != "photo" else (90 if story else 68)
-    head_room = bottom_limit - y - (pill_h + 36) - sub_block - 50
-    head_font, head_lines = fit_text(spec.headline, family, "bold", W - 2 * pad, head_room,
-                                     head_max, 40, settings)
-    if template == "bold":  # centre the whole text block vertically
-        block = pill_h + 36 + len(head_lines) * _line_height(head_font) + 50 + sub_block
-        y += max(0, (bottom_limit - y - block) // 2)
+        sub_font, sub_lines, sub_block = None, [], 0
+        if spec.subtext:
+            sub_max_lines = 4 if story else 3
+            if template == "photo" and not story:
+                sub_max_lines = 2
+            sub_font, sub_lines = fit_text(spec.subtext, family, "regular", W - 2 * pad, 10_000,
+                                           40 if story else 34, 28, settings, max_lines=sub_max_lines)
+            sub_block = len(sub_lines) * _line_height(sub_font)
+        head_max = (116 if story else 96) if template != "photo" else (90 if story else 68)
+        head_room = bottom_limit - y - (pill_h + 36) - sub_block - 50
+        head_font, head_lines = fit_text(spec.headline, family, "bold", W - 2 * pad, head_room,
+                                         head_max, 40, settings)
+        if template == "bold":  # centre the whole text block vertically
+            block = pill_h + 36 + len(head_lines) * _line_height(head_font) + 50 + sub_block
+            y += max(0, (bottom_limit - y - block) // 2)
 
-    x = pad
-    if spec.breaking:
-        x, _ = _pill(d, x, y, "ব্রেকিং", pill_font, (220, 20, 20), (255, 255, 255))
-        x += 16
-    if spec.category_label:
-        bg = accent if template != "bold" else secondary
-        fg = secondary if template != "bold" else accent
-        _pill(d, x, y, spec.category_label, pill_font, bg, fg)
-    y += pill_h + 36
+        x = pad
+        if spec.breaking:
+            x, _ = _pill(d, x, y, "ব্রেকিং", pill_font, (220, 20, 20), (255, 255, 255))
+            x += 16
+        if spec.category_label:
+            bg = accent if template != "bold" else secondary
+            fg = secondary if template != "bold" else accent
+            _pill(d, x, y, spec.category_label, pill_font, bg, fg)
+        y += pill_h + 36
 
-    y = _draw_lines(d, head_lines, head_font, pad, y, text_c)
-    d.rectangle((pad, y + 12, pad + 140, y + 22), fill=accent)
-    y += 50
-    if sub_lines:
-        _draw_lines(d, sub_lines, sub_font, pad, y, _mix(text_c, secondary, 0.22))
+        y = _draw_lines(d, head_lines, head_font, pad, y, text_c)
+        d.rectangle((pad, y + 12, pad + 140, y + 22), fill=accent)
+        y += 50
+        if sub_lines:
+            _draw_lines(d, sub_lines, sub_font, pad, y, _mix(text_c, secondary, 0.22))
 
     # ---- footer
     d.rectangle((0, H - footer_h, W, H), fill=primary if template != "bold" else secondary)

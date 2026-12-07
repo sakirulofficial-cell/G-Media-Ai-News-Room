@@ -68,8 +68,10 @@ WEST_BENGAL_KEYWORDS = [
 
 INDIA_KEYWORDS = [
     "india", "indian", "delhi", "mumbai", "chennai", "bengaluru", "supreme court", "lok sabha",
-    "prime minister", "union government", "centre", "rbi", "isro", "modi",
+    "prime minister", "union government", "centre", "rbi", "isro", "modi", "uttar pradesh", "lucknow",
+    "parliament", "rajya sabha",
     "ভারত", "দিল্লি", "মুম্বই", "সুপ্রিম কোর্ট", "প্রধানমন্ত্রী", "কেন্দ্র", "কেন্দ্রীয়", "লোকসভা",
+    "উত্তরপ্রদেশ", "লখনউ", "সংসদ", "রাজ্যসভা",
 ]
 
 
@@ -89,3 +91,67 @@ def detect_region(text: str, hint: str | None = None) -> str:
     if hint in REGION_LABELS_BN:
         return hint
     return "international"
+
+
+# Place names for "where is it happening" (📍). Order matters: more specific places first.
+# Each entry: (Bengali display name, keywords in English/Bengali)
+PLACES: list[tuple[str, list[str]]] = [
+    ("কলকাতা", ["kolkata", "calcutta", "কলকাতা"]),
+    ("হাওড়া", ["howrah", "হাওড়া"]),
+    ("শিলিগুড়ি", ["siliguri", "শিলিগুড়ি"]),
+    ("দার্জিলিং", ["darjeeling", "দার্জিলিং"]),
+    ("দুর্গাপুর", ["durgapur", "দুর্গাপুর"]),
+    ("আসানসোল", ["asansol", "আসানসোল"]),
+    ("মেদিনীপুর", ["medinipur", "midnapore", "মেদিনীপুর"]),
+    ("বর্ধমান", ["bardhaman", "burdwan", "বর্ধমান"]),
+    ("নদিয়া", ["nadia", "নদিয়া"]),
+    ("হুগলি", ["hooghly", "হুগলি"]),
+    ("মালদা", ["malda", "মালদা"]),
+    ("মুর্শিদাবাদ", ["murshidabad", "মুর্শিদাবাদ"]),
+    ("কোচবিহার", ["cooch behar", "কোচবিহার"]),
+    ("জলপাইগুড়ি", ["jalpaiguri", "জলপাইগুড়ি"]),
+    ("সুন্দরবন", ["sundarban", "সুন্দরবন"]),
+    ("দিঘা", ["digha", "দিঘা"]),
+    ("দক্ষিণবঙ্গ", ["south bengal", "দক্ষিণবঙ্গ"]),
+    ("উত্তরবঙ্গ", ["north bengal", "উত্তরবঙ্গ"]),
+    ("পশ্চিমবঙ্গ", ["west bengal", "পশ্চিমবঙ্গ", "নবান্ন", "nabanna"]),
+    ("দিল্লি", ["delhi", "দিল্লি"]),
+    ("মুম্বই", ["mumbai", "মুম্বই"]),
+    ("চেন্নাই", ["chennai", "চেন্নাই"]),
+    ("বেঙ্গালুরু", ["bengaluru", "bangalore", "বেঙ্গালুরু"]),
+    ("হায়দরাবাদ", ["hyderabad", "হায়দরাবাদ"]),
+    ("অসম", ["assam", "guwahati", "অসম", "গুয়াহাটি"]),
+    ("উত্তরপ্রদেশ", ["uttar pradesh", "lucknow", "উত্তরপ্রদেশ", "লখনউ"]),
+    ("বিহার", ["bihar", "patna", "বিহার", "পটনা"]),
+    ("ওড়িশা", ["odisha", "bhubaneswar", "ওড়িশা"]),
+    ("ঝাড়খণ্ড", ["jharkhand", "ranchi", "ঝাড়খণ্ড"]),
+    ("বাংলাদেশ", ["bangladesh", "dhaka", "বাংলাদেশ", "ঢাকা"]),
+    ("নেপাল", ["nepal", "kathmandu", "নেপাল"]),
+    ("পাকিস্তান", ["pakistan", "islamabad", "পাকিস্তান"]),
+    ("চিন", ["china", "beijing", "চিন", "চীন"]),
+    ("আমেরিকা", ["united states", "washington", "america", "আমেরিকা", "মার্কিন"]),
+    ("ব্রিটেন", ["britain", "london", "british", "ব্রিটেন", "লন্ডন"]),
+    ("রাশিয়া", ["russia", "moscow", "রাশিয়া"]),
+    ("ইউক্রেন", ["ukraine", "kyiv", "ইউক্রেন"]),
+    ("ইজরায়েল", ["israel", "ইজরায়েল"]),
+    ("গাজা", ["gaza", "গাজা"]),
+    ("ইরান", ["iran", "tehran", "ইরান"]),
+    ("জাপান", ["japan", "tokyo", "জাপান"]),
+]
+
+
+def detect_place(text: str) -> str | None:
+    """Most specific place mentioned in the text (Bengali name), or None."""
+    for name, keywords in PLACES:
+        if contains_any(text, keywords):
+            return name
+    return None
+
+
+def place_label_bn(text: str, region: str) -> str:
+    """e.g. 'কলকাতা, পশ্চিমবঙ্গ' or 'ভারত' — where the story is happening."""
+    place = detect_place(text)
+    region_bn = REGION_LABELS_BN.get(region, "")
+    if place and place != region_bn:
+        return f"{place}, {region_bn}" if region_bn else place
+    return region_bn or "অজানা স্থান"

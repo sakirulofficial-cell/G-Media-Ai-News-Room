@@ -1,0 +1,135 @@
+# G Media — editorial priority list (অগ্রাধিকার তালিকা)
+#
+# পশ্চিমবঙ্গের নেতা-মন্ত্রী ও রাজনীতির খবর সবার আগে, তারপর জাতীয় রাজনীতি।
+# এই তালিকা শুধু খবর খুঁজে সামনে আনার জন্য — কারও সম্পর্কে কোনো তথ্য বা বক্তব্য তৈরি করে না।
+#
+# ⚠️ পদ (মুখ্যমন্ত্রী, মন্ত্রী, রাজ্যপাল ইত্যাদি) সময়ের সঙ্গে বদলায়, তাই এখানে শুধু নাম রাখা হয়েছে।
+#    তালিকাটি নিয়মিত হালনাগাদ করুন (ড্যাশবোর্ড → সিস্টেম → "নেতা-মন্ত্রীর তালিকা")।
+#    ড্যাশবোর্ড থেকে সংরক্ষণ করলে data/priorities.yaml তৈরি হয় এবং সেটিই এই ফাইলের বদলে ব্যবহৃত হয়।
+#
+# প্রতিটি নামের "aliases" = খবরে যে যে বানানে নামটি আসতে পারে (বাংলা ও ইংরেজি)।
+# শুধু "মমতা", "রাহুল", "যোগী"-র মতো সাধারণ শব্দ দেবেন না — অন্য খবরেও মিলে যাবে।
+
+points:                     # স্কোরে "অগ্রাধিকারের বিষয়" অংশ (সর্বোচ্চ ২০)
+  west_bengal_person: 20    # পশ্চিমবঙ্গের তালিকাভুক্ত নেতা-মন্ত্রীর খবর/বক্তব্য
+  west_bengal_politics: 14  # পশ্চিমবঙ্গের বিধানসভা, মন্ত্রিসভা, দল ও রাজনীতির খবর
+  national_person: 10       # জাতীয় তালিকাভুক্ত নেতার খবর/বক্তব্য
+  national_politics: 8      # সংসদ, বিভিন্ন রাজ্যের নির্বাচন ইত্যাদি
+
+west_bengal_people:
+  - name: মমতা বন্দ্যোপাধ্যায়
+    aliases: [মমতা বন্দ্যোপাধ্যায়, মমতা ব্যানার্জি, মমতা ব্যানার্জী, Mamata Banerjee]
+  - name: অভিষেক বন্দ্যোপাধ্যায়
+    aliases: [অভিষেক বন্দ্যোপাধ্যায়, অভিষেক ব্যানার্জি, অভিষেক ব্যানার্জী, Abhishek Banerjee]
+  - name: শুভেন্দু অধিকারী
+    aliases: [শুভেন্দু অধিকারী, Suvendu Adhikari, Suvendu Adhikary]
+  - name: সুকান্ত মজুমদার
+    aliases: [সুকান্ত মজুমদার, Sukanta Majumdar]
+  - name: শমীক ভট্টাচার্য
+    aliases: [শমীক ভট্টাচার্য, Samik Bhattacharya]
+  - name: মহম্মদ সেলিম
+    aliases: [মহম্মদ সেলিম, মহঃ সেলিম, Md Salim, Mohammed Salim]
+  - name: অধীর চৌধুরী
+    aliases: [অধীর চৌধুরী, অধীররঞ্জন চৌধুরী, অধীর রঞ্জন চৌধুরী, Adhir Ranjan Chowdhury, Adhir Chowdhury]
+  - name: শুভঙ্কর সরকার
+    aliases: [শুভঙ্কর সরকার, Subhankar Sarkar]
+  - name: দিলীপ ঘোষ
+    aliases: [দিলীপ ঘোষ, Dilip Ghosh]
+  - name: ফিরহাদ হাকিম
+    aliases: [ফিরহাদ হাকিম, Firhad Hakim]
+  - name: বিমান বন্দ্যোপাধ্যায়
+    aliases: [বিমান বন্দ্যোপাধ্যায়, Biman Banerjee]
+  - name: সি ভি আনন্দ বোস
+    aliases: [আনন্দ বোস, Ananda Bose]
+
+# পশ্চিমবঙ্গের রাজনীতি বোঝায় এমন শব্দ (খবরটি পশ্চিমবঙ্গের হলে অগ্রাধিকার পায়)
+west_bengal_politics_keywords:
+  - বিধানসভা
+  - মুখ্যমন্ত্রী
+  - মন্ত্রিসভা
+  - মন্ত্রী
+  - বিধায়ক
+  - বিরোধী দলনেতা
+  - স্পিকার
+  - রাজ্যপাল
+  - নবান্ন
+  - পঞ্চায়েত
+  - পুরসভা
+  - উপনির্বাচন
+  - নির্বাচন
+  - তৃণমূল
+  - বিজেপি
+  - সিপিএম
+  - বামফ্রন্ট
+  - কংগ্রেস
+  - assembly
+  - chief minister
+  - minister
+  - MLA
+  - governor
+  - Nabanna
+  - Trinamool
+  - TMC
+  - BJP
+  - CPI(M)
+  - Congress
+  - election
+
+# শুধুই পশ্চিমবঙ্গের রাজনীতিতে ব্যবহৃত শব্দ — এগুলো পেলে খবরটিকে পশ্চিমবঙ্গের খবর ধরা হয়
+west_bengal_only_keywords:
+  - তৃণমূল
+  - নবান্ন
+  - পশ্চিমবঙ্গ বিধানসভা
+  - Trinamool
+  - TMC
+  - Nabanna
+  - West Bengal assembly
+  - Bengal assembly
+
+national_people:
+  - name: নরেন্দ্র মোদী
+    aliases: [নরেন্দ্র মোদী, নরেন্দ্র মোদি, প্রধানমন্ত্রী মোদী, প্রধানমন্ত্রী মোদি, Narendra Modi, PM Modi]
+  - name: রাহুল গান্ধী
+    aliases: [রাহুল গান্ধী, রাহুল গান্ধি, Rahul Gandhi]
+  - name: অমিত শাহ
+    aliases: [অমিত শাহ, Amit Shah]
+  - name: যোগী আদিত্যনাথ
+    aliases: [যোগী আদিত্যনাথ, Yogi Adityanath]
+  - name: অখিলেশ যাদব
+    aliases: [অখিলেশ যাদব, Akhilesh Yadav]
+  - name: মল্লিকার্জুন খাড়গে
+    aliases: [মল্লিকার্জুন খাড়গে, খাড়গে, Mallikarjun Kharge, Kharge]
+  - name: প্রিয়াঙ্কা গান্ধী
+    aliases: [প্রিয়াঙ্কা গান্ধী, প্রিয়াঙ্কা গান্ধি, Priyanka Gandhi]
+  - name: মায়াবতী
+    aliases: [মায়াবতী, Mayawati]
+  - name: রাজনাথ সিং
+    aliases: [রাজনাথ সিং, Rajnath Singh]
+  - name: নির্মলা সীতারামন
+    aliases: [নির্মলা সীতারামন, Nirmala Sitharaman]
+  - name: নীতীশ কুমার
+    aliases: [নীতীশ কুমার, Nitish Kumar]
+  - name: অরবিন্দ কেজরিওয়াল
+    aliases: [অরবিন্দ কেজরিওয়াল, Arvind Kejriwal]
+
+# জাতীয় রাজনীতির শব্দ (যখন যেটা গুরুত্বপূর্ণ — যেমন কোনো রাজ্যের নির্বাচন — এখানে যোগ করুন)
+national_politics_keywords:
+  - উত্তরপ্রদেশ নির্বাচন
+  - উত্তরপ্রদেশ বিধানসভা
+  - উত্তরপ্রদেশে ভোট
+  - লোকসভা
+  - রাজ্যসভা
+  - সংসদ
+  - নির্বাচন কমিশন
+  - কেন্দ্রীয় মন্ত্রী
+  - কেন্দ্রীয় সরকার
+  - প্রধানমন্ত্রী
+  - Uttar Pradesh election
+  - UP election
+  - UP assembly
+  - Lok Sabha
+  - Rajya Sabha
+  - Parliament
+  - Election Commission
+  - Union minister
+  - Prime Minister

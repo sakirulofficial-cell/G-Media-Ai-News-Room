@@ -16,6 +16,7 @@ ALL_CHECKS = {"source_checked": True, "no_fabrication": True, "images_ok": True,
 
 @pytest.fixture
 def loaded(settings, db):
+    settings.digest_enabled = False  # keep stories without pre-written bulletin text
     run_cycle(settings, db)
     return db
 

@@ -22,8 +22,11 @@ if not ui.password_gate():
 
 pages = [
     st.Page("views/home.py", title="ড্যাশবোর্ড", icon="🏠", default=True),
+    st.Page("views/live.py", title="লাইভ আপডেট", icon="⏱️"),
+    st.Page("views/quotes.py", title="নেতাদের বক্তব্য", icon="💬"),
     st.Page("views/queue.py", title="নিউজ কিউ", icon="📰"),
     st.Page("views/review.py", title="রিভিউ ও কনটেন্ট", icon="✍️"),
+    st.Page("views/kit.py", title="ডিজাইন কিট", icon="🎨"),
     st.Page("views/brands.py", title="ব্র্যান্ড", icon="🎨"),
     st.Page("views/telegram_page.py", title="টেলিগ্রাম", icon="📨"),
     st.Page("views/system.py", title="সিস্টেম", icon="⚙️"),

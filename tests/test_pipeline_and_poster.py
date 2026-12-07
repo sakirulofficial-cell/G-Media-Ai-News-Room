@@ -9,15 +9,16 @@ from conftest import NOW
 
 def test_cycle_groups_duplicates_and_is_idempotent(settings, db):
     r1 = run_cycle(settings, db, now=NOW)
-    assert r1.fetched == 16 and r1.new_articles == 16
+    assert r1.fetched == 21 and r1.new_articles == 21
     assert r1.new_stories < r1.new_articles  # near-duplicates were grouped
     rain = [s for s in db.list_stories() if "বৃষ্টির" in s["title"]][0]
     assert rain["source_count"] == 3 and rain["verification_status"] == "confirmed"
     r2 = run_cycle(settings, db, now=NOW)
-    assert r2.new_articles == 0 and r2.duplicates == 16 and r2.alerts == 0
+    assert r2.new_articles == 0 and r2.duplicates == 21 and r2.alerts == 0
 
 
 def test_alerts_go_to_dry_run_log_by_default(settings, db):
+    settings.digest_enabled = False  # classic one-message-per-story alerts
     r = run_cycle(settings, db, now=NOW)
     assert r.alerts >= 1
     log = db.telegram_log()
