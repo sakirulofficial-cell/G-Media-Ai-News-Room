@@ -1,0 +1,20 @@
+# Start everything:   docker compose up -d --build
+# Dashboard:          http://localhost:8501   (only reachable from this computer)
+services:
+  dashboard:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    ports:
+      # Bound to 127.0.0.1 on purpose: NOT exposed to the internet.
+      - "127.0.0.1:8501:8501"
+    restart: unless-stopped
+
+  worker:
+    build: .
+    env_file: .env
+    command: ["python", "-m", "newsroom.worker"]
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

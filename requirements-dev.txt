@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+# Browser end-to-end test (optional): pip install playwright && playwright install chromium
+playwright>=1.48
