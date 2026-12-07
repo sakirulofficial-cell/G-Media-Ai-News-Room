@@ -18,6 +18,7 @@ def test_cycle_groups_duplicates_and_is_idempotent(settings, db):
 
 
 def test_alerts_go_to_dry_run_log_by_default(settings, db):
+    settings.digest_enabled = False  # classic one-message-per-story alerts
     r = run_cycle(settings, db, now=NOW)
     assert r.alerts >= 1
     log = db.telegram_log()

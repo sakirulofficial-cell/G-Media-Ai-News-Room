@@ -88,8 +88,12 @@ def _back_to_draft_if_needed(db, story: dict) -> None:
         db.update_story(story["id"], status="draft", approved_by=None, approved_at=None, approval_checklist=None)
 
 
-def generate_content(settings, db, story_id: int, provider=None) -> int:
-    """Generate a Bengali content package for a story. Returns content id."""
+def generate_content(settings, db, story_id: int, provider=None, mark_draft: bool = True) -> int:
+    """Generate a Bengali content package for a story. Returns content id.
+
+    ``mark_draft=False`` is used by the automatic 5-minute bulletin: the text is saved for the editor
+    but the story stays in the "new" queue until someone opens it.
+    """
     inp, articles = story_input(db, story_id)
     provider = provider or get_provider(settings, db)
     try:
@@ -105,7 +109,8 @@ def generate_content(settings, db, story_id: int, provider=None) -> int:
         "caption": caption, "hashtags": gen.hashtags, "provider": gen.provider, "model": gen.model,
         "ai_generated": gen.ai_generated, "human_edited": False, "warnings": warnings,
     })
-    _back_to_draft_if_needed(db, db.get_story(story_id))
+    if mark_draft:
+        _back_to_draft_if_needed(db, db.get_story(story_id))
     return content_id
 
 

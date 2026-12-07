@@ -51,7 +51,7 @@ newsroom/            core package (no Streamlit imports here)
   scoring.py         editorial priority score 0-100   pipeline.py   one monitoring cycle
   content.py         generate/edit/approve/package    poster.py     poster renderer
   brands.py          brand settings, logos, fonts     telegram.py   Telegram notifier (dry-run default)
-  worker.py          APScheduler 24x7 worker
+  worker.py          APScheduler 24x7 worker          digest.py     5-minute update bulletin
   ai/                providers: mock (free), anthropic (paid); cost.py budgets; guards.py anti-fabrication
 app/                 Streamlit dashboard (main.py + views/)
 config/sources.yaml  RSS sources with reliability tiers

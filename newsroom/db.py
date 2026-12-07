@@ -30,7 +30,8 @@ CREATE TABLE IF NOT EXISTS stories (
     approved_at TEXT,
     approval_checklist TEXT,
     first_seen_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    digested_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_stories_status ON stories(status);
 CREATE INDEX IF NOT EXISTS idx_stories_score ON stories(score);
@@ -122,6 +123,14 @@ CREATE TABLE IF NOT EXISTS feed_state (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS digests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    items TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     started_at TEXT NOT NULL,
@@ -138,8 +147,11 @@ CREATE TABLE IF NOT EXISTS runs (
 
 STORY_COLUMNS = {"title", "category", "region", "language", "score", "score_breakdown", "verification_status",
                  "verification", "source_count", "status", "is_sample", "alerted", "editor_notes",
-                 "approved_by", "approved_at", "approval_checklist", "updated_at"}
-JSON_FIELDS = {"score_breakdown", "verification", "approval_checklist", "hashtags", "warnings", "errors", "data"}
+                 "approved_by", "approved_at", "approval_checklist", "updated_at", "digested_at"}
+# Columns added after the first release: (table, column, SQL type). Added automatically to old databases.
+MIGRATIONS = [("stories", "digested_at", "TEXT")]
+JSON_FIELDS = {"score_breakdown", "verification", "approval_checklist", "hashtags", "warnings", "errors", "data",
+               "items"}
 
 
 def _row(row: sqlite3.Row | None) -> dict | None:
@@ -169,8 +181,16 @@ class Database:
         self.conn.execute("PRAGMA foreign_keys = ON")
         if str(path) != ":memory:":
             self.conn.execute("PRAGMA journal_mode = WAL")
+        self._migrate()
         self.conn.executescript(SCHEMA)
         self.conn.commit()
+
+    def _migrate(self) -> None:
+        """Add columns that newer versions need to databases created by older versions."""
+        for table, column, sql_type in MIGRATIONS:
+            cols = {r["name"] for r in self.conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            if cols and column not in cols:
+                self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}")
 
     def close(self) -> None:
         self.conn.close()
@@ -372,6 +392,25 @@ class Database:
 
     def all_feed_states(self) -> list[dict]:
         return self._all("SELECT * FROM feed_state ORDER BY source_id")
+
+    # ------------------------------------------------------------- digests --
+    def stories_for_digest(self, min_score: int, limit: int) -> list[dict]:
+        return self._all(
+            "SELECT * FROM stories WHERE digested_at IS NULL AND status != 'rejected' AND score >= ? "
+            "ORDER BY score DESC, first_seen_at DESC LIMIT ?", (min_score, limit))
+
+    def mark_digested(self, story_ids: list[int]) -> None:
+        now = _now()
+        with self.tx() as c:
+            c.executemany("UPDATE stories SET digested_at=? WHERE id=?", [(now, i) for i in story_ids])
+
+    def add_digest(self, items: list[dict], status: str, detail: str = "") -> int:
+        with self.tx() as c:
+            return c.execute("INSERT INTO digests (created_at, items, status, detail) VALUES (?,?,?,?)",
+                             (_now(), json.dumps(items, ensure_ascii=False), status, detail[:2000])).lastrowid
+
+    def recent_digests(self, limit: int = 20) -> list[dict]:
+        return self._all("SELECT * FROM digests ORDER BY id DESC LIMIT ?", (limit,))
 
     # ---------------------------------------------------------------- runs --
     def start_run(self, mode: str) -> int:

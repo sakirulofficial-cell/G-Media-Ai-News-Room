@@ -60,6 +60,12 @@ class Settings:
     duplicate_threshold: float = 0.55
     alert_min_score: int = 70
 
+    # --- 5-minute update bulletin ----------------------------------------
+    digest_enabled: bool = True         # send one bulletin per cycle with all new important stories
+    digest_min_score: int = 50          # stories at/above this score go into the bulletin
+    digest_max_items: int = 10
+    digest_use_ai: bool = False         # PAID: write bulletin items with AI (needs paid AI enabled too)
+
     # --- AI provider & cost controls -------------------------------------
     ai_provider: str = "mock"           # "mock" (free, offline) or "anthropic"
     ai_model: str = "claude-opus-5-5"
@@ -143,6 +149,10 @@ def load_settings(env_file: str | os.PathLike | None = None, **overrides) -> Set
         sources_file=Path(e("SOURCES_FILE")) if e("SOURCES_FILE") else CONFIG_DIR / "sources.yaml",
         duplicate_threshold=_float(e("DUPLICATE_THRESHOLD"), 0.55),
         alert_min_score=_int(e("TELEGRAM_ALERT_MIN_SCORE"), 70),
+        digest_enabled=_bool(e("DIGEST_ENABLED"), True),
+        digest_min_score=_int(e("DIGEST_MIN_SCORE"), 50),
+        digest_max_items=max(1, _int(e("DIGEST_MAX_ITEMS"), 10)),
+        digest_use_ai=_bool(e("DIGEST_USE_AI"), False),
         ai_provider=(e("AI_PROVIDER") or "mock").strip().lower(),
         ai_model=e("AI_MODEL") or "claude-opus-5-5",
         ai_effort=(e("AI_EFFORT") or "low").strip().lower(),

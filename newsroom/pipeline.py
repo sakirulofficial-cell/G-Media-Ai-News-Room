@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from .categorize import detect_category, detect_region
 from .db import Database
 from .dedup import find_matching_story, url_hash
+from .digest import run_digest
 from .fetcher import fetch_all
 from .scoring import score_story
 from .telegram import TelegramNotifier, format_alert
@@ -25,11 +26,13 @@ class RunReport:
     new_stories: int = 0
     updated_stories: int = 0
     alerts: int = 0
+    digest_items: int = 0
     errors: list[str] = field(default_factory=list)
 
     def summary_bn(self) -> str:
         return (f"সংগৃহীত {self.fetched}টি, নতুন {self.new_articles}টি, ডুপ্লিকেট {self.duplicates}টি, "
-                f"নতুন খবর {self.new_stories}টি, আপডেট {self.updated_stories}টি, অ্যালার্ট {self.alerts}টি"
+                f"নতুন খবর {self.new_stories}টি, আপডেট {self.updated_stories}টি, অ্যালার্ট {self.alerts}টি, "
+                f"বুলেটিনে {self.digest_items}টি"
                 + (f", ত্রুটি {len(self.errors)}টি" if self.errors else ""))
 
 
@@ -89,8 +92,8 @@ def run_cycle(settings, db: Database, now: datetime | None = None, notifier: Tel
         notifier = notifier or TelegramNotifier(settings, db)
         for story_id in touched_new | touched_existing:
             story = refresh_story(db, story_id, now)
-            if story["status"] == "rejected":
-                continue
+            if story["status"] == "rejected" or settings.digest_enabled:
+                continue  # with the bulletin on, stories are announced there instead (no duplicates)
             if not story["alerted"] and story["score"] >= settings.alert_min_score:
                 text = format_alert(story, db.story_articles(story_id), settings.timezone, settings.is_test_mode)
                 res = notifier.send_message(text, kind="alert", story_id=story_id)
@@ -99,6 +102,11 @@ def run_cycle(settings, db: Database, now: datetime | None = None, notifier: Tel
                     report.alerts += 1
                 else:
                     report.errors.append(f"Telegram: {res.get('error')}")
+        if settings.digest_enabled:
+            digest = run_digest(settings, db, notifier, now)
+            report.digest_items = len(digest.items)
+            if digest.status == "error":
+                report.errors.append(f"Telegram বুলেটিন: {digest.error}")
     except Exception as exc:
         log.exception("Cycle failed")
         report.errors.append(f"{type(exc).__name__}: {exc}")

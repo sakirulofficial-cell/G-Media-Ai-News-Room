@@ -63,7 +63,8 @@ def test_mobile_review_flow(server):
         page.get_by_role("button", name="রিভিউ করুন →").first.click()
         page.wait_for_selector("text=১. যাচাই", timeout=30_000)
         page.get_by_role("tab", name="২. কনটেন্ট").click()
-        page.get_by_role("button", name="বাংলা কনটেন্ট তৈরি করুন").click()
+        # The 5-minute bulletin has already written a draft for important stories -> regenerate it
+        page.get_by_role("button", name="তৈরি করুন").first.click()
         page.wait_for_selector("text=সম্পাদনা সংরক্ষণ করুন", timeout=30_000)
 
         page.get_by_role("tab", name="৩. পোস্টার").click()
@@ -82,5 +83,10 @@ def test_mobile_review_flow(server):
         page.wait_for_timeout(2500)
         page.get_by_role("tab", name="৪. অনুমোদন ও ডাউনলোড").click()
         page.wait_for_selector("text=অনুমোদন করেছেন টেস্ট সম্পাদক", timeout=30_000)
+        assert errors == []
+        # 5-minute bulletin page. (Opening a sub-page URL directly makes Streamlit probe
+        # /live/_stcore/... first and log two harmless 404s, so console errors are checked above.)
+        page.goto(server + "/live", wait_until="networkidle")
+        page.wait_for_selector("text=কপি করার জন্য পুরো লেখা", timeout=30_000)
+        assert page.locator("text=📍").count() >= 1
         browser.close()
-    assert errors == []
